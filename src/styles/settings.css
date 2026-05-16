@@ -1,0 +1,423 @@
+/* =============================================
+   Settings Page Styles
+   ============================================= */
+
+.sett-main {
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+}
+
+/* ── Header ─────────────────────────────────── */
+.sett-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.2rem;
+}
+
+.sett-save-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.6rem 1.2rem;
+  border-radius: 12px;
+  border: 1px solid rgba(16, 185, 129, 0.4);
+  background: rgba(16, 185, 129, 0.15);
+  color: #6ee7b7;
+  font-weight: 700;
+  cursor: pointer;
+  font-size: 0.9rem;
+  transition: all 0.18s ease;
+}
+
+.sett-save-btn:hover {
+  background: rgba(16, 185, 129, 0.25);
+  border-color: rgba(16, 185, 129, 0.6);
+}
+
+/* ── Grid ────────────────────────────────────── */
+.sett-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+/* ── Card ────────────────────────────────────── */
+.sett-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-card);
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.sett-card-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.85rem;
+  padding: 1rem 1.2rem;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.sett-card-icon {
+  font-size: 1.35rem;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--bg-card-hover);
+  border: 1px solid var(--border-card);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.sett-card-icon--red {
+  background: rgba(239, 68, 68, 0.1);
+  border-color: rgba(239, 68, 68, 0.25);
+}
+
+.sett-card-icon--blue {
+  background: rgba(59, 130, 246, 0.1);
+  border-color: rgba(59, 130, 246, 0.25);
+}
+
+.sett-card-icon--green {
+  background: rgba(16, 185, 129, 0.1);
+  border-color: var(--accent-border);
+}
+
+.sett-card-title {
+  font-weight: 700;
+  font-size: 0.97rem;
+  color: var(--text-strong);
+}
+
+.sett-card-sub {
+  color: var(--text-dim);
+  font-size: 0.83rem;
+  margin-top: 0.1rem;
+}
+
+/* ── Form grid ───────────────────────────────── */
+.sett-form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.85rem;
+  padding: 1rem 1.2rem 1.2rem;
+}
+
+.sett-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.sett-label {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.sett-input {
+  background: var(--bg-input);
+  border: 1px solid var(--input-border);
+  color: var(--input-color);
+  border-radius: 10px;
+  padding: 0.58rem 0.8rem;
+  font-size: 0.9rem;
+  transition: border-color 0.15s;
+  width: 100%;
+}
+
+.sett-input:focus {
+  outline: none;
+  border-color: rgba(16, 185, 129, 0.5);
+}
+
+.sett-input::placeholder {
+  color: #475569;
+}
+
+/* ── SOS Contacts ────────────────────────────── */
+.sett-add-btn {
+  margin-left: auto;
+  flex-shrink: 0;
+  padding: 0.4rem 0.85rem;
+  border-radius: 10px;
+  border: 1px solid rgba(16, 185, 129, 0.35);
+  background: rgba(16, 185, 129, 0.12);
+  color: #6ee7b7;
+  font-weight: 700;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.sett-add-btn:hover {
+  background: rgba(16, 185, 129, 0.22);
+}
+
+.sett-add-form {
+  padding: 0.75rem 1.2rem;
+  border-bottom: 1px solid var(--border-subtle);
+  background: rgba(2, 6, 23, 0.3);
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.sett-add-form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 0.6rem;
+}
+
+.sett-add-form-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.sett-btn-confirm {
+  padding: 0.45rem 1rem;
+  border-radius: 10px;
+  border: 1px solid rgba(16, 185, 129, 0.4);
+  background: rgba(16, 185, 129, 0.15);
+  color: #6ee7b7;
+  font-weight: 700;
+  cursor: pointer;
+  font-size: 0.85rem;
+  transition: all 0.15s;
+}
+
+.sett-btn-confirm:hover { background: rgba(16, 185, 129, 0.25); }
+
+.sett-btn-cancel {
+  padding: 0.45rem 1rem;
+  border-radius: 10px;
+  border: 1px solid var(--border-card);
+  background: transparent;
+  color: var(--text-muted);
+  font-weight: 600;
+  cursor: pointer;
+  font-size: 0.85rem;
+  transition: all 0.15s;
+}
+
+.sett-btn-cancel:hover { background: rgba(148, 163, 184, 0.08); }
+
+.sett-btn-sm { padding: 0.32rem 0.75rem; font-size: 0.82rem; }
+
+.sett-contact-list {
+  display: flex;
+  flex-direction: column;
+  padding: 0.35rem 0;
+}
+
+.sett-contact-row {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.75rem 1.2rem;
+  border-bottom: 1px solid var(--border-subtle);
+  transition: background 0.15s;
+}
+
+.sett-contact-row:last-child { border-bottom: none; }
+.sett-contact-row:hover { background: rgba(148, 163, 184, 0.03); }
+
+.sett-contact-num {
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  background: rgba(59, 130, 246, 0.12);
+  border: 1px solid rgba(59, 130, 246, 0.25);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #93c5fd;
+  flex-shrink: 0;
+}
+
+.sett-contact-info { flex: 1; min-width: 0; }
+
+.sett-contact-name {
+  font-weight: 700;
+  font-size: 0.92rem;
+  color: var(--text-strong);
+}
+
+.sett-contact-sub {
+  font-size: 0.82rem;
+  color: var(--text-dim);
+  margin-top: 0.1rem;
+}
+
+.sett-contact-actions { display: flex; gap: 0.35rem; }
+
+.sett-icon-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  border: 1px solid var(--border-card);
+  background: transparent;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.9rem;
+  transition: all 0.15s;
+}
+
+.sett-icon-btn:hover { background: rgba(148, 163, 184, 0.08); }
+.sett-icon-btn--red:hover { background: rgba(239, 68, 68, 0.12); border-color: rgba(239, 68, 68, 0.3); }
+
+.sett-contact-edit {
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.sett-contact-edit .sett-input { flex: 1; min-width: 120px; }
+
+.sett-contact-edit-actions { display: flex; gap: 0.4rem; }
+
+.sett-contact-empty {
+  padding: 1rem 1.2rem;
+  color: #475569;
+  font-size: 0.88rem;
+  text-align: center;
+}
+
+/* ── Device toggle list ──────────────────────── */
+.sett-toggle-list {
+  display: flex;
+  flex-direction: column;
+  padding: 0.35rem 0;
+}
+
+.sett-toggle-row {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.85rem 1.2rem;
+  border-bottom: 1px solid var(--border-subtle);
+  transition: background 0.15s;
+}
+
+.sett-toggle-row:last-child { border-bottom: none; }
+.sett-toggle-row:hover { background: rgba(148, 163, 184, 0.03); }
+
+.sett-toggle-icon {
+  font-size: 1.15rem;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--bg-card-hover);
+  border: 1px solid var(--border-card);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.sett-toggle-text { flex: 1; }
+
+.sett-toggle-label {
+  font-weight: 600;
+  font-size: 0.92rem;
+  color: var(--text-strong);
+}
+
+.sett-toggle-sub {
+  font-size: 0.82rem;
+  color: var(--text-dim);
+  margin-top: 0.12rem;
+  transition: color 0.2s;
+}
+
+/* Toggle switch */
+.sett-toggle {
+  position: relative;
+  width: 48px;
+  height: 26px;
+  border-radius: 999px;
+  border: none;
+  background: rgba(31, 41, 55, 0.9);
+  cursor: pointer;
+  transition: background 0.22s ease;
+  flex-shrink: 0;
+  padding: 0;
+}
+
+.sett-toggle.on {
+  background: #10b981;
+}
+
+.sett-toggle-thumb {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  background: #fff;
+  transition: left 0.22s ease;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+}
+
+.sett-toggle.on .sett-toggle-thumb {
+  left: 25px;
+}
+
+/* ── Account info ────────────────────────────── */
+.sett-info-rows {
+  padding: 0.75rem 1.2rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.sett-info-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.6rem 0.8rem;
+  background: var(--bg-input);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+}
+
+.sett-info-key {
+  color: var(--text-dim);
+  font-size: 0.85rem;
+}
+
+.sett-info-val {
+  color: var(--text-strong);
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.sett-mono { font-family: monospace; font-size: 0.85rem; color: var(--text-muted); }
+
+.sett-role-pill {
+  background: rgba(16, 185, 129, 0.12);
+  border: 1px solid rgba(16, 185, 129, 0.25);
+  color: #6ee7b7;
+  border-radius: 999px;
+  padding: 0.15rem 0.7rem;
+  font-size: 0.82rem;
+}
+
+/* ── Responsive ──────────────────────────────── */
+@media (max-width: 900px) {
+  .sett-form-grid { grid-template-columns: 1fr; }
+  .sett-add-form-grid { grid-template-columns: 1fr; }
+}

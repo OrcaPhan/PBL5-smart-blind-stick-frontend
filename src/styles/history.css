@@ -1,0 +1,838 @@
+/* =============================================
+   History Page Styles
+   ============================================= */
+
+.hist-main {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  overflow-y: auto;
+}
+
+/* ── Header ─────────────────────────────────── */
+.hist-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.1rem;
+}
+
+/* ── Date filter bar ─────────────────────────── */
+.hist-filter-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-bottom: 1rem;
+  background: rgba(17, 24, 39, 0.55);
+  border: 1px solid rgba(31, 41, 55, 0.85);
+  border-radius: 18px;
+  padding: 0.75rem 1rem;
+}
+
+.hist-date-tabs {
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+
+.hist-date-tab {
+  border: 1px solid rgba(31, 41, 55, 0.9);
+  background: rgba(2, 6, 23, 0.5);
+  color: #94a3b8;
+  border-radius: 999px;
+  padding: 0.42rem 0.85rem;
+  cursor: pointer;
+  font-size: 0.88rem;
+  font-weight: 500;
+  transition: all 0.18s ease;
+}
+
+.hist-date-tab:hover {
+  background: rgba(16, 185, 129, 0.08);
+  border-color: rgba(16, 185, 129, 0.25);
+  color: #d1fae5;
+}
+
+.hist-date-tab.active {
+  background: rgba(16, 185, 129, 0.15);
+  border-color: rgba(16, 185, 129, 0.4);
+  color: #6ee7b7;
+  font-weight: 700;
+}
+
+.hist-custom-date {
+  display: flex;
+  align-items: center;
+}
+
+.hist-date-input {
+  background: rgba(5, 10, 20, 0.8);
+  border: 1px solid rgba(31, 41, 55, 0.9);
+  color: #e2e8f0;
+  border-radius: 10px;
+  padding: 0.38rem 0.65rem;
+  font-size: 0.88rem;
+  cursor: pointer;
+}
+
+.hist-date-input::-webkit-calendar-picker-indicator {
+  filter: invert(0.7);
+  cursor: pointer;
+}
+
+.hist-date-label {
+  margin-left: auto;
+  color: #64748b;
+  font-size: 0.85rem;
+  font-style: italic;
+}
+
+/* ── Content tab switcher ────────────────────── */
+.hist-content-tabs {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.hist-content-tab {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  border: 1px solid rgba(31, 41, 55, 0.85);
+  background: rgba(17, 24, 39, 0.45);
+  color: #94a3b8;
+  border-radius: 14px;
+  padding: 0.6rem 1.1rem;
+  cursor: pointer;
+  font-size: 0.93rem;
+  font-weight: 500;
+  transition: all 0.18s ease;
+}
+
+.hist-content-tab:hover {
+  background: rgba(16, 185, 129, 0.07);
+  border-color: rgba(16, 185, 129, 0.2);
+  color: #d1fae5;
+}
+
+.hist-content-tab.active {
+  background: rgba(16, 185, 129, 0.14);
+  border-color: rgba(16, 185, 129, 0.38);
+  color: #6ee7b7;
+  font-weight: 700;
+}
+
+.hist-tab-icon {
+  font-size: 1.05rem;
+}
+
+/* ── Body wrapper ────────────────────────────── */
+.hist-body {
+  flex: 1;
+}
+
+/* ── Stat row ────────────────────────────────── */
+.hist-stat-row {
+  display: flex;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.2rem;
+}
+
+.hist-stat-chip {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  background: rgba(17, 24, 39, 0.55);
+  border: 1px solid rgba(31, 41, 55, 0.85);
+  border-radius: 999px;
+  padding: 0.38rem 0.85rem;
+  font-size: 0.88rem;
+  color: #cbd5e1;
+}
+
+.hist-stat-icon {
+  font-size: 0.95rem;
+}
+
+/* ── Empty state ─────────────────────────────── */
+.hist-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  min-height: 260px;
+  background: rgba(17, 24, 39, 0.4);
+  border: 1px dashed rgba(148, 163, 184, 0.2);
+  border-radius: 20px;
+  padding: 2.5rem;
+  text-align: center;
+}
+
+.hist-empty-icon {
+  font-size: 2.5rem;
+  opacity: 0.5;
+}
+
+.hist-empty-title {
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: #e2e8f0;
+}
+
+.hist-empty-sub {
+  color: #64748b;
+  font-size: 0.9rem;
+}
+
+/* ===================================================
+   DETECTION IMAGES
+   =================================================== */
+
+.hist-detect-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+/* Hour block list */
+.hist-hour-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.hist-hour-block {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.hist-hour-label {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  color: #94a3b8;
+  font-size: 0.88rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+}
+
+.hist-hour-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: #10b981;
+  flex-shrink: 0;
+  box-shadow: 0 0 6px rgba(16, 185, 129, 0.5);
+}
+
+.hist-hour-count {
+  margin-left: auto;
+  background: rgba(16, 185, 129, 0.1);
+  border: 1px solid rgba(16, 185, 129, 0.2);
+  color: #6ee7b7;
+  border-radius: 999px;
+  padding: 0.15rem 0.6rem;
+  font-size: 0.8rem;
+}
+
+/* Image grid */
+.hist-img-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 0.75rem;
+}
+
+.hist-img-card {
+  background: rgba(17, 24, 39, 0.6);
+  border: 1px solid rgba(31, 41, 55, 0.85);
+  border-radius: 16px;
+  overflow: hidden;
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.18s ease;
+  padding: 0;
+}
+
+.hist-img-card:hover {
+  border-color: rgba(16, 185, 129, 0.4);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+.hist-img-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4/3;
+  overflow: hidden;
+}
+
+.hist-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.2s ease;
+}
+
+.hist-img-card:hover .hist-img {
+  transform: scale(1.04);
+}
+
+.hist-img-badge {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 0.2rem 0.5rem;
+  border-radius: 999px;
+  border: 1px solid;
+  backdrop-filter: blur(4px);
+}
+
+.hist-img-meta {
+  padding: 0.6rem 0.75rem 0.7rem;
+}
+
+.hist-img-class {
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: #e2e8f0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hist-img-time {
+  font-size: 0.78rem;
+  color: #64748b;
+  margin-top: 0.18rem;
+}
+
+/* ── Lightbox ────────────────────────────────── */
+.hist-lightbox {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.8);
+  backdrop-filter: blur(6px);
+  z-index: 999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  animation: hist-fade-in 0.18s ease;
+}
+
+@keyframes hist-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.hist-lightbox-inner {
+  background: #0f172a;
+  border: 1px solid rgba(31, 41, 55, 0.9);
+  border-radius: 22px;
+  overflow: hidden;
+  max-width: 680px;
+  width: 100%;
+  position: relative;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+  animation: hist-slide-up 0.2s ease;
+}
+
+@keyframes hist-slide-up {
+  from { transform: translateY(24px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+.hist-lightbox-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #cbd5e1;
+  cursor: pointer;
+  font-size: 0.95rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10;
+  transition: background 0.15s;
+}
+
+.hist-lightbox-close:hover {
+  background: rgba(239, 68, 68, 0.3);
+  color: #fca5a5;
+}
+
+.hist-lightbox-img {
+  width: 100%;
+  max-height: 420px;
+  object-fit: cover;
+  display: block;
+}
+
+.hist-lightbox-info {
+  padding: 1rem 1.2rem 1.2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.hist-lightbox-title {
+  font-weight: 800;
+  font-size: 1.1rem;
+  color: #f1f5f9;
+}
+
+.hist-lightbox-meta-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  font-size: 0.88rem;
+  color: #94a3b8;
+}
+
+.hist-lightbox-conf {
+  font-weight: 700;
+}
+
+.hist-lightbox-sub {
+  font-size: 0.82rem;
+  color: #475569;
+}
+
+/* ===================================================
+   ROUTE SECTION
+   =================================================== */
+
+.hist-route-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.hist-route-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.hist-route-card {
+  background: rgba(17, 24, 39, 0.55);
+  border: 1px solid rgba(31, 41, 55, 0.85);
+  border-radius: 18px;
+  overflow: hidden;
+  transition: border-color 0.18s ease;
+}
+
+.hist-route-card:hover {
+  border-color: rgba(16, 185, 129, 0.3);
+}
+
+.hist-route-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.9rem 1rem;
+  border-bottom: 1px solid rgba(31, 41, 55, 0.6);
+}
+
+.hist-route-num {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.hist-route-num-dot {
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.3), rgba(5, 150, 105, 0.4));
+  border: 1px solid rgba(16, 185, 129, 0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.85rem;
+  font-weight: 800;
+  color: #6ee7b7;
+  flex-shrink: 0;
+}
+
+.hist-route-time-range {
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: #e2e8f0;
+}
+
+.hist-route-date {
+  font-size: 0.8rem;
+  color: #64748b;
+  margin-top: 0.1rem;
+}
+
+.hist-route-chips {
+  display: flex;
+  gap: 0.45rem;
+  flex-shrink: 0;
+}
+
+.hist-route-chip {
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 0.28rem 0.7rem;
+  border-radius: 999px;
+  border: 1px solid;
+}
+
+.hist-route-chip.blue {
+  background: rgba(59, 130, 246, 0.12);
+  border-color: rgba(59, 130, 246, 0.3);
+  color: #93c5fd;
+}
+
+.hist-route-chip.green {
+  background: rgba(16, 185, 129, 0.1);
+  border-color: rgba(16, 185, 129, 0.25);
+  color: #6ee7b7;
+}
+
+/* Map strip */
+.hist-route-map-strip {
+  position: relative;
+  width: 100%;
+  height: 140px;
+  overflow: hidden;
+}
+
+.hist-route-map-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.hist-route-map-placeholder {
+  width: 100%;
+  height: 100%;
+  background: rgba(2, 6, 23, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #475569;
+  font-size: 0.88rem;
+}
+
+.hist-route-map-overlay {
+  position: absolute;
+  bottom: 8px;
+  left: 10px;
+}
+
+.hist-route-map-label {
+  background: rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(4px);
+  color: #94a3b8;
+  font-size: 0.78rem;
+  padding: 0.25rem 0.6rem;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 163, 184, 0.2);
+}
+
+/* Expand button */
+.hist-route-expand {
+  width: 100%;
+  background: transparent;
+  border: none;
+  border-top: 1px solid rgba(31, 41, 55, 0.6);
+  color: #64748b;
+  font-size: 0.83rem;
+  padding: 0.55rem 1rem;
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.15s, color 0.15s;
+}
+
+.hist-route-expand:hover {
+  background: rgba(16, 185, 129, 0.06);
+  color: #6ee7b7;
+}
+
+/* GPS Timeline */
+.hist-route-timeline {
+  padding: 0.75rem 1rem 0.9rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  border-top: 1px solid rgba(31, 41, 55, 0.5);
+}
+
+.hist-route-point {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.5rem 0;
+  position: relative;
+}
+
+.hist-route-point::before {
+  content: "";
+  position: absolute;
+  left: 5px;
+  top: 26px;
+  bottom: -8px;
+  width: 1px;
+  background: rgba(16, 185, 129, 0.15);
+}
+
+.hist-route-point:last-child::before {
+  display: none;
+}
+
+.hist-route-point-dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 999px;
+  background: rgba(16, 185, 129, 0.5);
+  border: 2px solid #10b981;
+  flex-shrink: 0;
+  margin-top: 3px;
+}
+
+.hist-route-point-info {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  align-items: baseline;
+}
+
+.hist-route-point-time {
+  font-weight: 700;
+  font-size: 0.85rem;
+  color: #e2e8f0;
+  min-width: 52px;
+}
+
+.hist-route-point-coords {
+  font-size: 0.82rem;
+  color: #64748b;
+  font-family: monospace;
+}
+
+.hist-route-point-speed {
+  font-size: 0.8rem;
+  color: #10b981;
+  background: rgba(16, 185, 129, 0.08);
+  border: 1px solid rgba(16, 185, 129, 0.2);
+  border-radius: 999px;
+  padding: 0.1rem 0.5rem;
+}
+
+/* ===================================================
+   ROUTE SECTION – New Split Layout
+   =================================================== */
+
+.hist-route-layout {
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  gap: 1rem;
+  align-items: start;
+}
+
+/* Left: compact list */
+.hist-route-sidebar {
+  background: rgba(17, 24, 39, 0.55);
+  border: 1px solid rgba(31, 41, 55, 0.85);
+  border-radius: 18px;
+  overflow: hidden;
+}
+
+.hist-route-sidebar-title {
+  padding: 0.75rem 0.9rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #64748b;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  border-bottom: 1px solid rgba(31, 41, 55, 0.6);
+}
+
+.hist-route-compact-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.hist-route-compact-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  padding: 0.75rem 0.9rem;
+  border-bottom: 1px solid rgba(31, 41, 55, 0.45);
+  background: transparent;
+  border-left: none;
+  border-right: none;
+  border-top: none;
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.15s ease;
+  color: #e2e8f0;
+}
+
+.hist-route-compact-card:last-child { border-bottom: none; }
+
+.hist-route-compact-card:hover {
+  background: rgba(16, 185, 129, 0.06);
+}
+
+.hist-route-compact-card.active {
+  background: rgba(16, 185, 129, 0.12);
+  border-left: 3px solid #10b981;
+}
+
+.hist-rcc-left { display: flex; align-items: flex-start; gap: 0.65rem; }
+
+.hist-rcc-num {
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  background: rgba(16, 185, 129, 0.15);
+  border: 1px solid rgba(16, 185, 129, 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: #6ee7b7;
+  flex-shrink: 0;
+}
+
+.hist-rcc-time {
+  font-weight: 700;
+  font-size: 0.88rem;
+  color: #e2e8f0;
+}
+
+.hist-rcc-stats {
+  display: flex;
+  gap: 0.55rem;
+  margin-top: 0.18rem;
+  font-size: 0.78rem;
+  color: #64748b;
+}
+
+.hist-rcc-active-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: #10b981;
+  flex-shrink: 0;
+  box-shadow: 0 0 6px rgba(16, 185, 129, 0.6);
+}
+
+/* Right: map panel */
+.hist-route-map-panel {
+  background: rgba(17, 24, 39, 0.55);
+  border: 1px solid rgba(31, 41, 55, 0.85);
+  border-radius: 18px;
+  overflow: hidden;
+}
+
+.hist-route-map-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.75rem 0.95rem;
+  border-bottom: 1px solid rgba(31, 41, 55, 0.6);
+}
+
+.hist-route-map-title {
+  font-weight: 700;
+  font-size: 0.92rem;
+}
+
+.hist-route-map-meta {
+  font-size: 0.82rem;
+  color: #64748b;
+}
+
+.hist-route-map-body {
+  height: 380px;
+  padding: 0.75rem;
+  position: relative;
+}
+
+.hist-route-map-placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: rgba(2, 6, 23, 0.4);
+  border: 1px dashed rgba(148, 163, 184, 0.2);
+  border-radius: 12px;
+}
+
+/* GPS points strip */
+.hist-route-points-strip {
+  padding: 0.6rem 0.9rem 0.85rem;
+  display: flex;
+  gap: 0.3rem;
+  flex-direction: column;
+  border-top: 1px solid rgba(31, 41, 55, 0.55);
+  max-height: 150px;
+  overflow-y: auto;
+}
+
+.hist-rps-item {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-size: 0.8rem;
+}
+
+.hist-rps-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(16, 185, 129, 0.5);
+  border: 1.5px solid #10b981;
+  flex-shrink: 0;
+}
+
+.hist-rps-time { color: #e2e8f0; font-weight: 600; min-width: 48px; }
+.hist-rps-coord { color: #475569; font-family: monospace; flex: 1; }
+.hist-rps-speed {
+  color: #10b981;
+  background: rgba(16, 185, 129, 0.08);
+  border: 1px solid rgba(16, 185, 129, 0.18);
+  border-radius: 999px;
+  padding: 0.08rem 0.45rem;
+}
+
+/* ── Responsive ──────────────────────────────── */
+@media (max-width: 900px) {
+  .hist-img-grid { grid-template-columns: repeat(2, 1fr); }
+  .hist-content-tabs { flex-direction: column; }
+  .hist-filter-bar { flex-direction: column; align-items: flex-start; gap: 0.6rem; }
+  .hist-date-label { margin-left: 0; }
+  .hist-route-layout { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 600px) {
+  .hist-img-grid { grid-template-columns: 1fr; }
+}
+
