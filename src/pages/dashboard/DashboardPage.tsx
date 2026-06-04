@@ -9,6 +9,10 @@ import { AppSidebar } from "../../components/AppSidebar";
 import { ThemeToggle } from "../../components/ThemeToggle";
 import { DashboardCamera } from "./components/DashboardCamera";
 import { DashboardMap } from "./components/DashboardMap";
+import { DashboardIMU } from "./components/DashboardIMU";
+import { Dashboard3D } from "./components/Dashboard3D";
+
+import { http_get } from "../../services/http/client";
 
 type Role = "blind_user" | "caretaker" | string;
 
@@ -29,6 +33,24 @@ export function DashboardPage() {
   const [cane_success, set_cane_success] = useState<string | null>(null);
   const [fetched_stick_id, set_fetched_stick_id] = useState<string | null>(null);
 
+  // ── IMU States ───────────────────────────────────────────────────────────
+  const [imu_activity, set_imu_activity] = useState<string | null>(null);
+  const [imu_velocity, set_imu_velocity] = useState<string | null>(null);
+  const [imu_tilt, set_imu_tilt] = useState<number | null>(null);
+  const [imu_acc_g, set_imu_acc_g] = useState<number | null>(null);
+  const [imu_gyro, set_imu_gyro] = useState<number | null>(null);
+  const [imu_pitch, set_imu_pitch] = useState<number | null>(null);
+  const [imu_roll, set_imu_roll] = useState<number | null>(null);
+
+  // ── Fall Detection State ──────────────────────────────────────────────────
+  interface FallAlertDetails {
+    max_impact_ms2: number;
+    current_tilt_deg: number;
+    message: string;
+    timestamp: string;
+  }
+  const [fall_alert, set_fall_alert] = useState<FallAlertDetails | null>(null);
+
   // ── Caretaker linking ────────────────────────────────────────────────────
   const [blind_user_email, set_blind_user_email] = useState("");
   const [caretaker_loading, set_caretaker_loading] = useState(false);
@@ -45,9 +67,58 @@ export function DashboardPage() {
 
   // ── Realtime Tracking (WebSocket) ────────────────────────────────────────
   const [current_location, set_current_location] = useState<{ lat: number; lng: number } | null>(null);
+  // last_known_location never resets to null — preserves last valid GPS position
+  // so the map always shows where the user was, even when GPS stops sending.
+  const [last_known_location, set_last_known_location] = useState<{ lat: number; lng: number } | null>(null);
+  const [last_position_updated_at, set_last_position_updated_at] = useState<Date | null>(null);
   const [current_battery, set_current_battery] = useState<number | null>(null);
   const [is_ws_connected, set_is_ws_connected] = useState(false);
   const [last_updated_at, set_last_updated_at] = useState<Date | null>(null);
+
+  // Load last known location from sessionStorage & Fetch latest from DB as fallback when offline
+  useEffect(() => {
+    if (!linked_stick_id) return;
+    
+    // 1. Try loading from sessionStorage first (instant cache)
+    try {
+      const storedLocation = sessionStorage.getItem(`gps_location_${linked_stick_id}`);
+      const storedUpdatedAt = sessionStorage.getItem(`gps_updated_at_${linked_stick_id}`);
+      if (storedLocation) {
+        const parsed = JSON.parse(storedLocation);
+        set_last_known_location(parsed);
+        set_current_location(parsed);
+      }
+      if (storedUpdatedAt) {
+        set_last_position_updated_at(new Date(storedUpdatedAt));
+      }
+    } catch (e) {
+      console.error("Lỗi đọc dữ liệu định vị từ sessionStorage:", e);
+    }
+
+    // 2. Fetch last known position & battery from API history
+    http_get<{ stick_id: string; lat: number; lon: number; battery: number; timestamp: string | null }>(
+      `/api/hardware/${linked_stick_id}/current-location`,
+      true
+    )
+      .then((res) => {
+        if (res && res.lat !== undefined && res.lon !== undefined) {
+          const newPos = { lat: res.lat, lng: res.lon };
+          set_current_location(newPos);
+          set_last_known_location(newPos);
+          if (res.timestamp) {
+            const updatedTime = new Date(res.timestamp);
+            set_last_position_updated_at(updatedTime);
+            set_last_updated_at(updatedTime);
+          }
+          if (res.battery !== undefined) {
+            set_current_battery(res.battery);
+          }
+        }
+      })
+      .catch((err) => {
+        console.warn("Không lấy được vị trí lịch sử cũ từ API:", err);
+      });
+  }, [linked_stick_id]);
 
   useEffect(() => {
     if (!linked_stick_id) return;
@@ -69,15 +140,58 @@ export function DashboardPage() {
 
       socket.onmessage = (event) => {
         try {
-          const locationData = JSON.parse(event.data);
-          console.log("📍 Có vị trí mới: ", locationData);
-          if (locationData.lat && locationData.lon) {
-            const newPos = { lat: locationData.lat, lng: locationData.lon };
-            set_current_location(newPos);
-            set_last_updated_at(new Date());
+          const payload = JSON.parse(event.data);
+          console.log("📍 Nhận dữ liệu WS: ", payload);
+
+          // Handle Activity Update
+          if (payload.event === "ACTIVITY_UPDATE") {
+            const sensorData = payload.data || {};
+            set_imu_activity(sensorData.activity ?? null);
+            set_imu_velocity(sensorData.velocity ?? null);
+            set_imu_tilt(sensorData.tilt_deg ?? null);
+            set_imu_acc_g(sensorData.acc_magnitude_g ?? null);
+            set_imu_gyro(sensorData.gyro_magnitude_degs ?? null);
+            set_imu_pitch(sensorData.pitch_calibrated ?? sensorData.pitch_deg ?? null);
+            set_imu_roll(sensorData.roll_calibrated ?? sensorData.roll_deg ?? null);
+            if (payload.timestamp) {
+              set_last_updated_at(new Date(payload.timestamp));
+            }
           }
-          if (locationData.battery !== undefined) {
-            set_current_battery(locationData.battery);
+          // Handle Fall Detection
+          else if (payload.event === "FALL_DETECTION") {
+            const details = payload.details || {};
+            set_fall_alert({
+              max_impact_ms2: details.max_impact_ms2 ?? 0,
+              current_tilt_deg: details.current_tilt_deg ?? 0,
+              message: payload.message ?? "Cảnh báo khẩn cấp: Phát hiện người dùng gậy bị té ngã!",
+              timestamp: payload.timestamp ?? new Date().toISOString(),
+            });
+            // Update activity state immediately to show warning in widget
+            set_imu_activity("Gậy bị đổ/Rơi");
+          }
+
+          // Backwards compatibility/support for position and battery updates
+          if (payload.lat && payload.lon) {
+            const newPos = { lat: payload.lat, lng: payload.lon };
+            set_current_location(newPos);
+            // Always update last_known_location — this never goes null
+            set_last_known_location(newPos);
+            const now = new Date();
+            set_last_position_updated_at(now);
+            set_last_updated_at(now);
+
+            // Save to sessionStorage
+            if (linked_stick_id) {
+              try {
+                sessionStorage.setItem(`gps_location_${linked_stick_id}`, JSON.stringify(newPos));
+                sessionStorage.setItem(`gps_updated_at_${linked_stick_id}`, now.toISOString());
+              } catch (e) {
+                console.error("Lỗi lưu dữ liệu định vị vào sessionStorage:", e);
+              }
+            }
+          }
+          if (payload.battery !== undefined) {
+            set_current_battery(payload.battery);
           }
         } catch (e) {
           console.error("Lỗi parse WS data:", e);
@@ -238,8 +352,8 @@ export function DashboardPage() {
           </div>
           <div className="dash-card">
             <div className="dash-card-kicker">Tốc độ</div>
-            <div className="dash-card-value">2.5 km/h</div>
-            <div className="dash-card-sub">Đang di chuyển</div>
+            <div className="dash-card-value">{imu_velocity || "--"}</div>
+            <div className="dash-card-sub">Vận tốc di chuyển</div>
           </div>
           <div className="dash-card">
             <div className="dash-card-kicker">Phát hiện</div>
@@ -251,19 +365,36 @@ export function DashboardPage() {
         <section className="dash-grid">
           <div className="dash-center">
             {/* Camera Stream & Detection Result */}
-            <DashboardCamera 
+            <DashboardCamera
               linked_stick_id={linked_stick_id}
               is_camera_on={is_camera_on}
               latest_detection={latest_detection}
               onToggleCamera={handle_toggle_camera}
             />
 
+            {/* IMU Telemetry Panel */}
+            <DashboardIMU
+              activity={imu_activity}
+              velocity={imu_velocity}
+              tilt_deg={imu_tilt}
+              acc_magnitude_g={imu_acc_g}
+              gyro_magnitude_degs={imu_gyro}
+            />
+
+            {/* Real-time 3D Smart Cane Simulation */}
+            <Dashboard3D
+              stickId={linked_stick_id}
+              pitch_calibrated={imu_pitch}
+              roll_calibrated={imu_roll}
+            />
+
             {/* Map */}
-            <DashboardMap 
-              current_location={current_location}
+            <DashboardMap
+              current_location={last_known_location}
               current_battery={current_battery}
               is_ws_connected={is_ws_connected}
               last_updated_at={last_updated_at}
+              last_position_updated_at={last_position_updated_at}
             />
           </div>
 
@@ -278,7 +409,7 @@ export function DashboardPage() {
               <div className="dash-info-grid">
                 <div className="dash-info"><div className="k">Pin</div><div className="v">{current_battery !== null ? `${current_battery}%` : "--%"}</div></div>
                 <div className="dash-info"><div className="k">Kết nối</div><div className={`v ${is_ws_connected ? "ok" : "warn"}`}>{is_ws_connected ? "Online" : "Offline"}</div></div>
-                <div className="dash-info"><div className="k">Tốc độ</div><div className="v">-- km/h</div></div>
+                <div className="dash-info"><div className="k">Tốc độ</div><div className="v">{imu_velocity || "—"}</div></div>
                 <div className="dash-info"><div className="k">Gậy ID</div><div className="v">{fetched_stick_id ?? "—"}</div></div>
               </div>
             </div>
@@ -301,6 +432,49 @@ export function DashboardPage() {
           </aside>
         </section>
       </main>
+
+      {/* Connection Status Badge (Floating in Corner) */}
+      <div className="ws-status-badge-floating">
+        <span className={`ws-status-dot ${is_ws_connected ? "connected" : "disconnected"}`} />
+        <span>{is_ws_connected ? "Connected" : "Disconnected"}</span>
+      </div>
+
+      {/* Emergency Fall Alarm Modal */}
+      {fall_alert && (
+        <div className="fall-modal-overlay">
+          <div className="fall-modal-card">
+            <div className="fall-modal-glow" />
+            <span className="fall-warning-icon">⚠️</span>
+            <h2>CẢNH BÁO TÉ NGÃ!</h2>
+            <div className="fall-modal-msg">
+              {fall_alert.message}
+            </div>
+
+            <div className="fall-modal-details">
+              <div className="fall-detail-row">
+                <span>Lực va chạm (Impact Force):</span>
+                <span>{fall_alert.max_impact_ms2.toFixed(2)} m/s²</span>
+              </div>
+              <div className="fall-detail-row">
+                <span>Góc nghiêng (Tilt Angle):</span>
+                <span>{fall_alert.current_tilt_deg.toFixed(1)}°</span>
+              </div>
+              <div className="fall-detail-row">
+                <span>Thời gian (Timestamp):</span>
+                <span>{new Date(fall_alert.timestamp).toLocaleString("vi-VN")}</span>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              className="btn-ack-dismiss"
+              onClick={() => set_fall_alert(null)}
+            >
+              ACKNOWLEDGE & DISMISS
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
