@@ -94,6 +94,33 @@ function calculateDistance(points: APIPoint[]) {
   return dist;
 }
 
+// ─── Split GPS points into sessions by 15-minute gap ─────────────────────────
+const SESSION_GAP_MS = 15 * 60 * 1000; // 15 minutes
+
+function splitIntoSessions(points: APIPoint[]): APIPoint[][] {
+  if (points.length === 0) return [];
+  const sessions: APIPoint[][] = [];
+  let current: APIPoint[] = [points[0]];
+
+  for (let i = 1; i < points.length; i++) {
+    const prev_ms = new Date(points[i - 1].timestamp).getTime();
+    const curr_ms = new Date(points[i].timestamp).getTime();
+    if (curr_ms - prev_ms >= SESSION_GAP_MS) {
+      // Gap ≥ 15 min → close current session, start new one
+      sessions.push(current);
+      current = [points[i]];
+    } else {
+      current.push(points[i]);
+    }
+  }
+  sessions.push(current);
+  return sessions;
+}
+
+function fmt_time(ts: string) {
+  return new Date(ts).toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" });
+}
+
 // ─── API Functions ───────────────────────────────────────────────
 
 async function fetch_history_summary(stick_id: string, date: string): Promise<HistorySummaryResponse | null> {
@@ -304,11 +331,15 @@ const polylineOptions = {
   strokeWeight: 5,
 };
 
+// Màu cho từng lộ trình (tuần hoàn)
+const SESSION_COLORS = ["#10b981", "#3b82f6", "#f59e0b", "#ef4444", "#8b5cf6", "#ec4899"];
+
 function RouteSection({ date_str }: { date_str: string }) {
   const [stick_id, set_stick_id] = useState<string | null>(null);
   const [route_data, set_route_data] = useState<APIRouteResponse | null>(null);
   const [loading, set_loading] = useState(true);
   const [hovered_point, set_hovered_point] = useState<APIPoint | null>(null);
+  const [selected_session_idx, set_selected_session_idx] = useState(0);
 
   // Lấy stick_id của user
   useEffect(() => {
@@ -320,20 +351,14 @@ function RouteSection({ date_str }: { date_str: string }) {
   useEffect(() => {
     if (!stick_id) return;
     set_loading(true);
+    set_selected_session_idx(0);
     const startStr = `${date_str}T00:00:00`;
     const endStr = `${date_str}T23:59:59`;
-    
+
     http_get<APIRouteResponse>(`/api/hardware/${stick_id}/session-route?session_start=${startStr}&session_end=${endStr}`, true)
-      .then(res => {
-        set_route_data(res);
-      })
-      .catch(err => {
-        console.error(err);
-        set_route_data(null);
-      })
-      .finally(() => {
-        set_loading(false);
-      });
+      .then(res => set_route_data(res))
+      .catch(err => { console.error(err); set_route_data(null); })
+      .finally(() => set_loading(false));
   }, [date_str, stick_id]);
 
   const { isLoaded } = useJsApiLoader({
@@ -352,9 +377,9 @@ function RouteSection({ date_str }: { date_str: string }) {
     );
   }
 
-  const points = route_data?.points || [];
+  const all_points = route_data?.points || [];
 
-  if (!points.length) {
+  if (!all_points.length) {
     return (
       <div className="hist-empty">
         <div className="hist-empty-icon">🗺️</div>
@@ -364,19 +389,26 @@ function RouteSection({ date_str }: { date_str: string }) {
     );
   }
 
-  const total_km = calculateDistance(points);
-  const map_points = points.map(p => ({ lat: p.lat, lng: p.lon }));
-  const map_center = map_points.length > 0 
-    ? { lat: map_points[Math.floor(map_points.length / 2)].lat, lng: map_points[Math.floor(map_points.length / 2)].lng } 
+  // ── Tách điểm thành nhiều lộ trình theo khoảng cách 15 phút ──
+  const sessions = splitIntoSessions(all_points);
+  const sel_idx = Math.min(selected_session_idx, sessions.length - 1);
+  const sel_points = sessions[sel_idx];
+  const total_km_all = sessions.reduce((s, pts) => s + calculateDistance(pts), 0);
+  const sel_km = calculateDistance(sel_points);
+
+  const sel_map_points = sel_points.map(p => ({ lat: p.lat, lng: p.lon }));
+  const map_center = sel_map_points.length > 0
+    ? sel_map_points[Math.floor(sel_map_points.length / 2)]
     : { lat: 16.0748, lng: 108.1512 };
+  const sel_color = SESSION_COLORS[sel_idx % SESSION_COLORS.length];
 
   return (
     <div>
       {/* Summary chips */}
       <div className="hist-stat-row">
-        <div className="hist-stat-chip"><span>🛣️</span><span>1 chuyến đi</span></div>
-        <div className="hist-stat-chip"><span>📍</span><span>{total_km.toFixed(2)} km tổng</span></div>
-        <div className="hist-stat-chip"><span>🎯</span><span>{points.length} điểm GPS</span></div>
+        <div className="hist-stat-chip"><span>🛣️</span><span>{sessions.length} lộ trình</span></div>
+        <div className="hist-stat-chip"><span>📍</span><span>{total_km_all.toFixed(2)} km tổng</span></div>
+        <div className="hist-stat-chip"><span>🎯</span><span>{all_points.length} điểm GPS</span></div>
       </div>
 
       {/* Two-column layout */}
@@ -385,32 +417,45 @@ function RouteSection({ date_str }: { date_str: string }) {
         <div className="hist-route-sidebar">
           <div className="hist-route-sidebar-title">Danh sách lộ trình</div>
           <div className="hist-route-compact-list">
-            <button
-              type="button"
-              className="hist-route-compact-card active"
-            >
-              <div className="hist-rcc-left">
-                <div className="hist-rcc-num">1</div>
-                <div>
-                  <div className="hist-rcc-time">Toàn bộ trong ngày</div>
-                  <div className="hist-rcc-stats">
-                    <span>📍 {total_km.toFixed(2)} km</span>
-                    <span>📍 {points.length} điểm</span>
+            {sessions.map((sess, idx) => {
+              const km = calculateDistance(sess);
+              const color = SESSION_COLORS[idx % SESSION_COLORS.length];
+              const start_t = fmt_time(sess[0].timestamp);
+              const end_t = fmt_time(sess[sess.length - 1].timestamp);
+              const is_active = idx === sel_idx;
+              return (
+                <button
+                  key={idx}
+                  type="button"
+                  className={`hist-route-compact-card ${is_active ? "active" : ""}`}
+                  onClick={() => { set_selected_session_idx(idx); set_hovered_point(null); }}
+                  style={{ borderLeft: `3px solid ${color}` }}
+                >
+                  <div className="hist-rcc-left">
+                    <div className="hist-rcc-num" style={{ background: color }}>{idx + 1}</div>
+                    <div>
+                      <div className="hist-rcc-time">{start_t} – {end_t}</div>
+                      <div className="hist-rcc-stats">
+                        <span>📍 {km.toFixed(2)} km</span>
+                        <span>🔘 {sess.length} điểm</span>
+                      </div>
+                    </div>
                   </div>
-                </div>
-              </div>
-              <div className="hist-rcc-active-dot" />
-            </button>
+                  {is_active && <div className="hist-rcc-active-dot" style={{ background: color }} />}
+                </button>
+              );
+            })}
           </div>
         </div>
 
         {/* Right: Map */}
         <div className="hist-route-map-panel">
           <div className="hist-route-map-header">
-            <div className="hist-route-map-title">🗺️ Bản đồ lộ trình</div>
+            <div className="hist-route-map-title">🗺️ Lộ trình #{sel_idx + 1}</div>
             <div className="hist-route-map-meta">
-              Lộ trình ngày {date_str} &nbsp;·&nbsp;
-              {total_km.toFixed(2)} km
+              {fmt_time(sel_points[0].timestamp)} – {fmt_time(sel_points[sel_points.length - 1].timestamp)}
+              &nbsp;·&nbsp;{sel_km.toFixed(2)} km
+              &nbsp;·&nbsp;{sel_points.length} điểm
             </div>
           </div>
           <div className="hist-route-map-body">
@@ -423,21 +468,21 @@ function RouteSection({ date_str }: { date_str: string }) {
                 onUnmount={onUnmount}
                 options={{ disableDefaultUI: true, zoomControl: true }}
               >
-                {/* Route polyline */}
+                {/* Route polyline – chỉ vẽ lộ trình đang chọn */}
                 <Polyline
-                  path={map_points}
-                  options={polylineOptions}
+                  path={sel_map_points}
+                  options={{ strokeColor: sel_color, strokeOpacity: 0.9, strokeWeight: 5 }}
                 />
-                
-                {/* Render markers for all points to allow hovering */}
-                {points.map((pt, i) => (
+
+                {/* Markers cho từng điểm */}
+                {sel_points.map((pt, i) => (
                   <Marker
                     key={i}
                     position={{ lat: pt.lat, lng: pt.lon }}
                     icon={{
                       path: google.maps.SymbolPath.CIRCLE,
                       scale: 5,
-                      fillColor: "#3b82f6",
+                      fillColor: sel_color,
                       fillOpacity: 1,
                       strokeWeight: 2,
                       strokeColor: "#ffffff",
@@ -461,17 +506,17 @@ function RouteSection({ date_str }: { date_str: string }) {
                   </InfoWindow>
                 )}
 
-                {/* Start marker */}
-                {map_points.length > 0 && (
+                {/* Marker điểm bắt đầu */}
+                {sel_map_points.length > 0 && (
                   <Marker
-                    position={map_points[0]}
+                    position={sel_map_points[0]}
                     label={{ text: "S", color: "#fff", fontWeight: "bold" }}
                   />
                 )}
-                {/* End marker */}
-                {map_points.length > 1 && (
+                {/* Marker điểm kết thúc */}
+                {sel_map_points.length > 1 && (
                   <Marker
-                    position={map_points[map_points.length - 1]}
+                    position={sel_map_points[sel_map_points.length - 1]}
                     label={{ text: "E", color: "#fff", fontWeight: "bold" }}
                   />
                 )}
@@ -483,11 +528,11 @@ function RouteSection({ date_str }: { date_str: string }) {
             )}
           </div>
 
-          {/* GPS points timeline */}
+          {/* GPS points timeline – chỉ hiện lộ trình đang chọn */}
           <div className="hist-route-points-strip">
-            {points.map((pt, i) => (
+            {sel_points.map((pt, i) => (
               <div key={i} className="hist-rps-item">
-                <div className="hist-rps-dot" />
+                <div className="hist-rps-dot" style={{ background: sel_color }} />
                 <span className="hist-rps-time">{new Date(pt.timestamp).toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit", second: "2-digit" })}</span>
                 <span className="hist-rps-coord">{pt.lat.toFixed(5)}, {pt.lon.toFixed(5)}</span>
                 <span className="hist-rps-speed">🔋 {pt.battery}%</span>
